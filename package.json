@@ -1,0 +1,43 @@
+{
+  "name": "eslint-plugin-ai-context-header",
+  "version": "0.1.3",
+  "description": "ESLint plugin to enforce structured file header comments for Vue/TS/JS projects",
+  "main": "lib/index.js",
+  "types": "index.d.ts",
+  "files": [
+    "lib/",
+    "index.d.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node tests/require-file-header.test.js"
+  },
+  "keywords": [
+    "eslint",
+    "eslint-plugin",
+    "file-header",
+    "vue",
+    "typescript",
+    "comment"
+  ],
+  "author": "netdisk-bp-video team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/liuyongshun/eslint-plugin-file-header.git"
+  },
+  "bugs": {
+    "url": "https://github.com/liuyongshun/eslint-plugin-file-header/issues"
+  },
+  "homepage": "https://github.com/liuyongshun/eslint-plugin-file-header#readme",
+  "peerDependencies": {
+    "eslint": ">=7.0.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "vue-eslint-parser": "^10.4.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
