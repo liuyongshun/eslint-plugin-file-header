@@ -71,22 +71,35 @@ declare const plugin: {
         'no-deprecated-import': Rule.RuleModule;
     };
     configs: {
-        /** warn 级别（Vue，向后兼容）*/
+        /** warn 级别（Vue，向后兼容，.eslintrc）*/
         recommended: Linter.Config;
-        /** error 级别（Vue，向后兼容）*/
+        /** error 级别（Vue，向后兼容，.eslintrc）*/
         strict: Linter.Config;
-        /** warn 级别，Vue 显式预设 */
+        /** warn 级别，Vue 显式预设（.eslintrc）*/
         'recommended-vue': Linter.Config;
-        /** error 级别，Vue 显式预设 */
+        /** error 级别，Vue 显式预设（.eslintrc）*/
         'strict-vue': Linter.Config;
-        /** warn 级别，React 预设 */
+        /** warn 级别，React 预设（.eslintrc）*/
         'recommended-react': Linter.Config;
-        /** error 级别，React 预设 */
+        /** error 级别，React 预设（.eslintrc）*/
         'strict-react': Linter.Config;
-        /** warn 级别，Universal 预设（Vue + React 单仓库）*/
+        /** warn 级别，Universal 预设（.eslintrc）*/
         'recommended-universal': Linter.Config;
-        /** error 级别，Universal 预设（Vue + React 单仓库）*/
+        /** error 级别，Universal 预设（.eslintrc）*/
         'strict-universal': Linter.Config;
+        /** flat config：warn（Vue 默认），ESLint 9/10 */
+        'flat/recommended': Linter.Config;
+        /** flat config：error，ESLint 9/10 */
+        'flat/strict': Linter.Config;
+        /** flat config：warn，Vue */
+        'flat/recommended-vue': Linter.Config;
+        'flat/strict-vue': Linter.Config;
+        /** flat config：warn，React */
+        'flat/recommended-react': Linter.Config;
+        'flat/strict-react': Linter.Config;
+        /** flat config：warn，Universal */
+        'flat/recommended-universal': Linter.Config;
+        'flat/strict-universal': Linter.Config;
     };
 };
 

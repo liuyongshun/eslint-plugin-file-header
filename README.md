@@ -2,6 +2,8 @@
 
 An ESLint plugin that enforces structured file header comments for Vue 2/3 / React / TypeScript / JavaScript projects.
 
+Supported file extensions: `.vue`, `.ts`, `.js`, `.tsx`, `.jsx`.
+
 By requiring standardized annotation fields at the top of every file, it enables AI tools and developers to instantly understand a file's **role, platform constraints, state dependencies, async boundaries, and side effects** — without reading the implementation.
 
 ---
@@ -22,7 +24,62 @@ npm install --save-dev eslint-plugin-ai-context-header
 
 ## Quick Setup
 
-### Vue Project (`.eslintrc.cjs`)
+### ESLint 9 / 10 (`eslint.config.js`, flat config) — Recommended
+
+ESLint 9 defaults to flat config; ESLint 10 removed `.eslintrc` entirely. Use the built-in `flat/*` presets:
+
+```js
+// eslint.config.js
+import aiContextHeader from 'eslint-plugin-ai-context-header';
+
+export default [
+  aiContextHeader.configs['flat/recommended-vue'],
+  // or: aiContextHeader.configs['flat/recommended-react']
+  // or: aiContextHeader.configs['flat/recommended-universal']
+];
+```
+
+Manual flat config:
+
+```js
+import aiContextHeader from 'eslint-plugin-ai-context-header';
+
+export default [
+  {
+    plugins: { 'ai-context-header': aiContextHeader },
+    rules: {
+      'ai-context-header/require-file-header': ['warn', { framework: 'vue' }],
+      'ai-context-header/no-deprecated-import': 'warn',
+    },
+  },
+];
+```
+
+**Vue `.vue` files** require `vue-eslint-parser` in your ESLint config:
+
+```js
+import aiContextHeader from 'eslint-plugin-ai-context-header';
+import vueParser from 'vue-eslint-parser';
+
+export default [
+  {
+    files: ['**/*.vue'],
+    languageOptions: {
+      parser: vueParser,
+      parserOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    },
+    ...aiContextHeader.configs['flat/recommended-vue'],
+  },
+  {
+    files: ['**/*.{js,ts,tsx,jsx}'],
+    ...aiContextHeader.configs['flat/recommended-vue'],
+  },
+];
+```
+
+> **Compatibility:** ESLint `^7 || ^8 || ^9 || ^10`. ESLint 10 requires Node.js `^20.19.0 || ^22.13.0 || >=24` (the plugin itself runs on Node 14+ with older ESLint versions).
+
+### Vue Project — ESLint 7 / 8 only (`.eslintrc.cjs`)
 
 ```js
 module.exports = {
@@ -38,7 +95,7 @@ module.exports = {
 };
 ```
 
-### React Project (`.eslintrc.cjs`)
+### React Project — ESLint 7 / 8 only (`.eslintrc.cjs`)
 
 ```js
 module.exports = {
@@ -48,7 +105,7 @@ module.exports = {
 };
 ```
 
-### Monorepo (Vue + React)
+### Monorepo (Vue + React) — ESLint 7 / 8 only
 
 ```js
 module.exports = {
@@ -62,6 +119,8 @@ module.exports = {
 
 All presets include both `require-file-header` and `no-deprecated-import` rules.
 
+**Legacy presets** (`.eslintrc`, ESLint 7–8; ESLint 9 with `@eslint/eslintrc` FlatCompat):
+
 | Preset | Framework | Level | Description |
 |---|---|---|---|
 | `plugin:ai-context-header/recommended` | Vue | warn | Backward-compatible alias for `recommended-vue` |
@@ -72,6 +131,19 @@ All presets include both `require-file-header` and `no-deprecated-import` rules.
 | `plugin:ai-context-header/strict-react` | React | error | React preset |
 | `plugin:ai-context-header/recommended-universal` | Vue + React | warn | Monorepo preset |
 | `plugin:ai-context-header/strict-universal` | Vue + React | error | Monorepo preset |
+
+**Flat presets** (`eslint.config.js`, ESLint 9–10):
+
+| Config key | Framework | Level |
+|---|---|---|
+| `configs['flat/recommended']` | Vue | warn |
+| `configs['flat/strict']` | Vue | error |
+| `configs['flat/recommended-vue']` | Vue | warn |
+| `configs['flat/strict-vue']` | Vue | error |
+| `configs['flat/recommended-react']` | React | warn |
+| `configs['flat/strict-react']` | React | error |
+| `configs['flat/recommended-universal']` | Vue + React | warn |
+| `configs['flat/strict-universal']` | Vue + React | error |
 
 ---
 
@@ -113,10 +185,10 @@ Declares the target platform. Helps AI determine available APIs, styling approac
   @platform: wap
 -->
 
-<!-- Multiple platforms -->
+<!-- Multiple platforms: use a comma, not | (| in field values triggers unfilledField) -->
 <!--
   @type: component
-  @platform: wap | pc
+  @platform: wap, pc
 -->
 ```
 
@@ -212,7 +284,7 @@ Marks the file as deprecated and describes the replacement. The plugin will auto
 2. When another file imports the deprecated file (warning at the import statement)
 
 ```js
-/**
+/*
  * @type: util
  * @description: Legacy date formatter
  * @deprecated: Use ./dateFormat instead — supports i18n
@@ -366,6 +438,23 @@ When `--fix` inserts a new header, every field includes an **inline hint** in `[
 
 ---
 
+## Rule Behavior Summary
+
+`require-file-header` reports these message types:
+
+| Message | When |
+|---|---|
+| `missingHeader` | No header comment block at the top of the file |
+| `missingType` | Header exists but `@type` is missing or still a placeholder (e.g. `page \| component`) |
+| `invalidType` | `@type` value is not in `validTypes` |
+| `missingField` | A required field for the declared `@type` is absent |
+| `unfilledField` | A required field exists but its value still contains `\|` (template placeholder not replaced) |
+| `deprecatedFile` | File header contains `@deprecated` (warning only; field checks continue) |
+
+> **Note:** `\|` in field **values** is treated as an unfilled placeholder. Use commas for multiple items (e.g. `@platform: wap, pc`), not pipe separators. Pipe characters only appear in `--fix` template hints like `[wap \| pc \| all]`.
+
+---
+
 ## Deprecated File Detection
 
 The plugin provides two complementary deprecation rules, **enabled by default in all presets**.
@@ -373,7 +462,7 @@ The plugin provides two complementary deprecation rules, **enabled by default in
 ### File-level: warning when editing a deprecated file
 
 ```js
-/**
+/*
  * @type: util
  * @description: Legacy date formatter
  * @deprecated: Use ./dateFormat instead
@@ -492,7 +581,7 @@ export default [
           service: ['@description', '@async', '@sideEffect'],
         },
         templates: {
-          service: `/*\n * @type: service\n * @description: \n * @async: \n * @sideEffect: none\n */\n`,
+          service: `/*\n * @type: service\n * @description: [one-line summary]\n * @async: [true/false]\n * @sideEffect: [none | cache | analytics]\n */\n`,
         },
       }],
     },
@@ -520,7 +609,7 @@ export default [
           router: ['@description', '@method', '@path'],
         },
         templates: {
-          router: `/*\n * @type: router\n * @description: \n * @method: GET | POST | PUT | DELETE\n * @path: /\n */\n`,
+          router: `/*\n * @type: router\n * @description: [one-line summary]\n * @method: [GET | POST | PUT | DELETE]\n * @path: [route path, e.g. /api/users/:id]\n */\n`,
         },
       }],
     },
@@ -537,7 +626,7 @@ export default [
           middleware: ['@description', '@sideEffect'],
         },
         templates: {
-          middleware: `/*\n * @type: middleware\n * @description: \n * @sideEffect: none\n */\n`,
+          middleware: `/*\n * @type: middleware\n * @description: [one-line summary]\n * @sideEffect: [none | localStorage | analytics]\n */\n`,
         },
       }],
     },
@@ -554,7 +643,7 @@ export default [
           script: ['@description'],
         },
         templates: {
-          script: `/*\n * @type: script\n * @description: \n */\n`,
+          script: `/*\n * @type: script\n * @description: [one-line summary of what this script does]\n */\n`,
         },
       }],
     },
@@ -569,14 +658,15 @@ With this setup:
 
 ---
 
-### Pattern 3 — Fully Custom (No Built-in Presets)
+### Pattern 3 — Fully Custom Type Taxonomy
 
-Replace all defaults with your own type taxonomy. Omit `framework` to start from a blank slate.
+Replace the built-in type list by providing a complete `typeFieldMap` and matching `validTypes`. Custom entries are **shallow-merged** with framework defaults — to use only your own types, set `validTypes` explicitly and override every type you do not want:
 
 ```js
 rules: {
   'ai-context-header/require-file-header': ['warn', {
-    // No 'framework' key → no built-in types loaded
+    // framework defaults to 'vue' if omitted; pass only the types you need
+    validTypes: ['controller', 'service', 'repository', 'model', 'config'],
     typeFieldMap: {
       controller: ['@description', '@async', '@sideEffect'],
       service:    ['@description', '@async'],
@@ -584,10 +674,11 @@ rules: {
       model:      ['@description'],
       config:     ['@description'],
     },
-    // validTypes defaults to all keys above: ['controller', 'service', 'repository', 'model', 'config']
   }],
 }
 ```
+
+> Built-in types like `page` / `composable` remain in the merged map unless you restrict `validTypes`. Use `validTypes` as the whitelist to enforce only your taxonomy.
 
 ---
 
@@ -728,23 +819,7 @@ Error message for custom fields with hints:
 ## Gradual Adoption Strategy
 
 1. **Phase 1** — `warn` level + `ignoreIfNoType: true`: only report files that have a comment block but are missing required fields
-2. **Phase 2** — Enforce on new files via a pre-commit hook (e.g. `lint-staged`)
-3. **Phase 3** — After backfilling legacy files, switch to `error` level
+2. **Phase 2** — Enforce on new files via a pre-commit hook (e.g. `lint-staged` with `eslint --fix`)
+3. **Phase 3** — After backfilling legacy files, remove `ignoreIfNoType` and switch to `error` level
 
----
-
-## Local Development
-
-```bash
-# In the plugin directory
-npm link
-
-# In your project directory
-npm link eslint-plugin-ai-context-header
-```
-
-## Run Tests
-
-```bash
-npm test
-```
+See **Pattern 6** in Advanced Configuration for example configs per phase.

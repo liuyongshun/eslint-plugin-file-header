@@ -1,14 +1,12 @@
 'use strict';
 
-const { RuleTester } = require('eslint');
+const { createRuleTester } = require('./rule-tester-config');
 const rule = require('../lib/rules/require-file-header');
 
 // ─────────────────────────────────────────────
 // .ts / .js 文件测试
 // ─────────────────────────────────────────────
-const tsTester = new RuleTester({
-    parserOptions: { ecmaVersion: 2020, sourceType: 'module' },
-});
+const tsTester = createRuleTester();
 
 tsTester.run('require-file-header (.ts files)', rule, {
     valid: [
@@ -123,9 +121,8 @@ tsTester.run('require-file-header (.ts files)', rule, {
 // ─────────────────────────────────────────────
 // .vue 文件测试（需要 vue-eslint-parser）
 // ─────────────────────────────────────────────
-const vueTester = new RuleTester({
+const vueTester = createRuleTester({
     parser: require.resolve('vue-eslint-parser'),
-    parserOptions: { ecmaVersion: 2020, sourceType: 'module' },
 });
 
 vueTester.run('require-file-header (.vue files)', rule, {
@@ -184,9 +181,7 @@ vueTester.run('require-file-header (.vue files)', rule, {
 // ─────────────────────────────────────────────
 // React 框架测试（framework: 'react'）
 // ─────────────────────────────────────────────
-const reactTester = new RuleTester({
-    parserOptions: { ecmaVersion: 2020, sourceType: 'module' },
-});
+const reactTester = createRuleTester();
 
 reactTester.run('require-file-header (framework: react, .ts files)', rule, {
     valid: [
@@ -239,9 +234,7 @@ reactTester.run('require-file-header (framework: react, .ts files)', rule, {
 });
 
 // React .tsx 组件文件测试
-const reactTsxTester = new RuleTester({
-    parserOptions: { ecmaVersion: 2020, sourceType: 'module' },
-});
+const reactTsxTester = createRuleTester();
 
 reactTsxTester.run('require-file-header (framework: react, .tsx files)', rule, {
     valid: [
@@ -282,9 +275,7 @@ reactTsxTester.run('require-file-header (framework: react, .tsx files)', rule, {
 // ─────────────────────────────────────────────
 // Universal 框架测试（framework: 'universal'）
 // ─────────────────────────────────────────────
-const universalTsTester = new RuleTester({
-    parserOptions: { ecmaVersion: 2020, sourceType: 'module' },
-});
+const universalTsTester = createRuleTester();
 
 universalTsTester.run('require-file-header (framework: universal, .ts files)', rule, {
     valid: [
@@ -314,9 +305,8 @@ universalTsTester.run('require-file-header (framework: universal, .ts files)', r
     ],
 });
 
-const universalVueTester = new RuleTester({
+const universalVueTester = createRuleTester({
     parser: require.resolve('vue-eslint-parser'),
-    parserOptions: { ecmaVersion: 2020, sourceType: 'module' },
 });
 
 universalVueTester.run('require-file-header (framework: universal, .vue files)', rule, {
@@ -344,9 +334,7 @@ universalVueTester.run('require-file-header (framework: universal, .vue files)',
 // ─────────────────────────────────────────────
 // @deprecated 字段检测测试
 // ─────────────────────────────────────────────
-const deprecatedTester = new RuleTester({
-    parserOptions: { ecmaVersion: 2020, sourceType: 'module' },
-});
+const deprecatedTester = createRuleTester();
 
 deprecatedTester.run('require-file-header (@deprecated field)', rule, {
     valid: [
@@ -382,9 +370,7 @@ deprecatedTester.run('require-file-header (@deprecated field)', rule, {
 // no-deprecated-import 规则测试
 // ─────────────────────────────────────────────
 const noDeprecatedImportRule = require('../lib/rules/no-deprecated-import');
-const importTester = new RuleTester({
-    parserOptions: { ecmaVersion: 2020, sourceType: 'module' },
-});
+const importTester = createRuleTester();
 
 const FIXTURES = require('path').resolve(__dirname, 'fixtures');
 
