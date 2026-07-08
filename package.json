@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-ai-context-header",
-  "version": "0.1.4",
+  "version": "0.1.6",
   "description": "ESLint plugin to enforce structured file header comments for Vue/TS/JS projects",
   "main": "lib/index.js",
   "types": "index.d.ts",
@@ -20,7 +20,7 @@
     "typescript",
     "comment"
   ],
-  "author": "netdisk-bp-video team",
+  "author": "liuys",
   "license": "MIT",
   "repository": {
     "type": "git",

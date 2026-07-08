@@ -1,5 +1,7 @@
 # eslint-plugin-ai-context-header
 
+> 📖 [简体中文文档](docs/README.zh-CN.md)
+
 An ESLint plugin that enforces structured file header comments for Vue 2/3 / React / TypeScript / JavaScript projects.
 
 Supported file extensions: `.vue`, `.ts`, `.js`, `.tsx`, `.jsx`.

@@ -115,6 +115,32 @@ tsTester.run('require-file-header (.ts files)', rule, {
             ],
             output: `/*\n * @type: router\n * @description: user routes\n * @method: \n * @path: \n */\nexport default {};`,
         },
+        // ⑧ @type 为空时不跨行误读下一行，同时报告其他空字段
+        {
+            filename: 'src/composables/useScreenConfig.ts',
+            code: `/*\n * @type:\n * @scope:\n * @description:\n * @state:\n * @async:\n * @sideEffect:\n */\nexport function useScreenConfig() {}`,
+            errors: [
+                { messageId: 'missingType' },
+                { messageId: 'unfilledField', data: { type: '?', field: '@scope' } },
+                { messageId: 'unfilledField', data: { type: '?', field: '@description' } },
+                { messageId: 'unfilledField', data: { type: '?', field: '@state' } },
+                { messageId: 'unfilledField', data: { type: '?', field: '@async' } },
+                { messageId: 'unfilledField', data: { type: '?', field: '@sideEffect' } },
+            ],
+            output: null,
+        },
+        // ⑨ @type 已填但其他必填字段声明为空行 → 全部 unfilledField
+        {
+            filename: 'src/composables/useScreenConfig.ts',
+            code: `/*\n * @type: composable\n * @description:\n * @state:\n * @async:\n * @sideEffect:\n */\nexport function useScreenConfig() {}`,
+            errors: [
+                { messageId: 'unfilledField', data: { type: 'composable', field: '@description' } },
+                { messageId: 'unfilledField', data: { type: 'composable', field: '@state' } },
+                { messageId: 'unfilledField', data: { type: 'composable', field: '@async' } },
+                { messageId: 'unfilledField', data: { type: 'composable', field: '@sideEffect' } },
+            ],
+            output: null,
+        },
     ],
 });
 
