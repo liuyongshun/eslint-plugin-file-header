@@ -87,11 +87,27 @@ tsTester.run('require-file-header (.ts files)', rule, {
             errors: [{ messageId: 'missingField' }, { messageId: 'missingField' }],
             output: `/**\n * @type: store\n * @description: 视频状态\n * @state: \n * @sideEffect: \n */\nexport const useVideoStore = () => {}`,
         },
-        // ⑥ unfilledField：字段值仍含 | 占位符
+        // ⑥ unfilledField：字段值仍含 | 占位符，且报错带字段 hint
         {
             filename: 'src/composables/useVideo.ts',
             code: `/*\n * @type: composable\n * @description: manages video\n * @state: none\n * @async: true | false\n * @sideEffect: none\n */\nexport function useVideo() {}`,
-            errors: [{ messageId: 'unfilledField', data: { type: 'composable', field: '@async' } }],
+            errors: [{
+                messageId: 'unfilledField',
+                data: {
+                    type: 'composable',
+                    field: '@async',
+                    hint: '. Prefer key async function names (e.g. fetchUserInfo, loadConfig); otherwise true/false.',
+                },
+            }],
+            output: null,
+        },
+        // ⑥b unfilledField：整段仍是 [hint] 模板占位
+        {
+            filename: 'src/composables/useVideo.ts',
+            code: `/*\n * @type: composable\n * @description: manages video\n * @state: [store names this composable reads/writes — or "none"]\n * @async: false\n * @sideEffect: none\n */\nexport function useVideo() {}`,
+            errors: [{
+                message: /Field @state is empty or still a placeholder.*Do NOT describe local refs/,
+            }],
             output: null,
         },
         // ⑦ fieldHints：自定义字段报错提示
@@ -115,29 +131,37 @@ tsTester.run('require-file-header (.ts files)', rule, {
             ],
             output: `/*\n * @type: router\n * @description: user routes\n * @method: \n * @path: \n */\nexport default {};`,
         },
-        // ⑧ @type 为空时不跨行误读下一行，同时报告其他空字段
+        // ⑧ @type 为空时不跨行误读下一行，同时报告其他空字段（带 hint）
         {
             filename: 'src/composables/useScreenConfig.ts',
             code: `/*\n * @type:\n * @scope:\n * @description:\n * @state:\n * @async:\n * @sideEffect:\n */\nexport function useScreenConfig() {}`,
             errors: [
                 { messageId: 'missingType' },
-                { messageId: 'unfilledField', data: { type: '?', field: '@scope' } },
-                { messageId: 'unfilledField', data: { type: '?', field: '@description' } },
-                { messageId: 'unfilledField', data: { type: '?', field: '@state' } },
-                { messageId: 'unfilledField', data: { type: '?', field: '@async' } },
-                { messageId: 'unfilledField', data: { type: '?', field: '@sideEffect' } },
+                { messageId: 'unfilledField' },
+                { messageId: 'unfilledField' },
+                { messageId: 'unfilledField' },
+                { messageId: 'unfilledField' },
+                { messageId: 'unfilledField' },
             ],
             output: null,
         },
-        // ⑨ @type 已填但其他必填字段声明为空行 → 全部 unfilledField
+        // ⑨ @type 已填但其他必填字段声明为空行 → 全部 unfilledField（含如何填写的 hint）
         {
             filename: 'src/composables/useScreenConfig.ts',
             code: `/*\n * @type: composable\n * @description:\n * @state:\n * @async:\n * @sideEffect:\n */\nexport function useScreenConfig() {}`,
             errors: [
-                { messageId: 'unfilledField', data: { type: 'composable', field: '@description' } },
-                { messageId: 'unfilledField', data: { type: 'composable', field: '@state' } },
-                { messageId: 'unfilledField', data: { type: 'composable', field: '@async' } },
-                { messageId: 'unfilledField', data: { type: 'composable', field: '@sideEffect' } },
+                {
+                    message: /Field @description is empty or still a placeholder.*One-line summary/,
+                },
+                {
+                    message: /Field @state is empty or still a placeholder.*Do NOT describe local refs/,
+                },
+                {
+                    message: /Field @async is empty or still a placeholder.*Prefer key async function names/,
+                },
+                {
+                    message: /Field @sideEffect is empty or still a placeholder.*Cross-cutting effects only/,
+                },
             ],
             output: null,
         },
@@ -158,10 +182,15 @@ vueTester.run('require-file-header (.vue files)', rule, {
             filename: 'src/pages/Home.vue',
             code: `<!--\n  @type: page\n  @description: 首页\n  @platform: wap\n  @route: /home\n  @state: videoStore\n  @async: fetchGroupInfo\n  @sideEffect: 触发 PV/UV 埋点\n-->\n<template><div>hello</div></template>`,
         },
-        // component：含所有必填字段
+        // component：含所有必填字段（含 @props / @emits）
         {
             filename: 'src/components/VideoCard.vue',
-            code: `<!--\n  @type: component\n  @description: 视频卡片\n  @platform: wap\n  @scope: shared\n  @state: props-only\n  @sideEffect: 无\n-->\n<template><div>hello</div></template>`,
+            code: `<!--\n  @type: component\n  @description: 视频卡片\n  @platform: wap\n  @scope: shared\n  @state: props-only\n  @props: title, coverUrl\n  @emits: click, share\n  @sideEffect: 无\n-->\n<template><div>hello</div></template>`,
+        },
+        // component：无 props/emits 时允许填 none
+        {
+            filename: 'src/components/Divider.vue',
+            code: `<!--\n  @type: component\n  @description: 分割线\n  @platform: all\n  @scope: shared\n  @state: none\n  @props: none\n  @emits: none\n  @sideEffect: none\n-->\n<template><hr /></template>`,
         },
     ],
 
@@ -187,11 +216,21 @@ vueTester.run('require-file-header (.vue files)', rule, {
             errors: [{ messageId: 'missingField' }, { messageId: 'missingField' }, { messageId: 'missingField' }, { messageId: 'missingField' }, { messageId: 'missingField' }],
             output: `<!--\n  @type: page\n  @platform: wap\n  @description: \n  @route: \n  @state: \n  @async: \n  @sideEffect: \n-->\n<template><div>hello</div></template>`,
         },
+        // ③b component 缺少 @props / @emits
+        {
+            filename: 'src/components/VideoCard.vue',
+            code: `<!--\n  @type: component\n  @description: 视频卡片\n  @platform: wap\n  @scope: shared\n  @state: props-only\n  @sideEffect: none\n-->\n<template><div /></template>`,
+            errors: [
+                { message: /Missing required field: @props.*none if no props/ },
+                { message: /Missing required field: @emits.*or none/ },
+            ],
+            output: `<!--\n  @type: component\n  @description: 视频卡片\n  @platform: wap\n  @scope: shared\n  @state: props-only\n  @sideEffect: none\n  @props: \n  @emits: \n-->\n<template><div /></template>`,
+        },
         // ④ unfilledField：@platform 仍含 | 占位
         {
             filename: 'src/pages/Home.vue',
             code: `<!--\n  @type: page\n  @description: home\n  @platform: wap | pc\n  @route: /home\n  @state: none\n  @async: false\n  @sideEffect: none\n-->\n<template><div /></template>`,
-            errors: [{ messageId: 'unfilledField', data: { type: 'page', field: '@platform' } }],
+            errors: [{ messageId: 'unfilledField' }],
             output: null,
         },
         // ⑤ @type 为 "page | component" 占位 → 视为 missingType
@@ -267,13 +306,19 @@ reactTsxTester.run('require-file-header (framework: react, .tsx files)', rule, {
         // React component .tsx：含所有必填字段
         {
             filename: 'src/components/VideoCard.tsx',
-            code: `/**\n * @type: component\n * @description: 视频卡片\n * @platform: web\n * @scope: shared\n * @state: props-only\n * @sideEffect: 无\n */\nexport function VideoCard() { return null; }`,
+            code: `/**\n * @type: component\n * @description: 视频卡片\n * @platform: web\n * @scope: shared\n * @state: props-only\n * @props: title, coverUrl\n * @emits: onClick, onShare\n * @sideEffect: 无\n */\nexport function VideoCard() { return null; }`,
             options: [{ framework: 'react' }],
         },
         // React page .tsx：含所有必填字段
         {
             filename: 'src/pages/Home.tsx',
             code: `/**\n * @type: page\n * @description: 首页\n * @platform: web\n * @route: /home\n * @state: videoStore\n * @async: fetchGroupInfo\n * @sideEffect: 触发 PV/UV 埋点\n */\nexport default function Home() { return null; }`,
+            options: [{ framework: 'react' }],
+        },
+        // React component：@props / @emits 允许填 none
+        {
+            filename: 'src/components/Badge.tsx',
+            code: `/**\n * @type: component\n * @description: 纯展示徽章\n * @platform: web\n * @scope: internal\n * @state: none\n * @props: none\n * @emits: none\n * @sideEffect: none\n */\nexport function Badge() { return null; }`,
             options: [{ framework: 'react' }],
         },
     ],
@@ -287,13 +332,20 @@ reactTsxTester.run('require-file-header (framework: react, .tsx files)', rule, {
             options: [{ framework: 'react' }],
             output: `/*\n * @type: page\n * @description: [one-line summary of this page's purpose]\n * @platform: [web | mobile | all — target runtime platform]\n * @route: [route path, e.g. /user/profile or /article/:id]\n * @state: [store/hook names this page depends on — or "none"]\n * @async: [key async function names — or true/false]\n * @sideEffect: [side effects: localStorage | cookie | analytics | none]\n */\nexport default function Home() { return null; }`,
         },
-        // ② React component 缺少必填字段 → fix 插入
+        // ② React component 缺少必填字段 → fix 插入（含 @props / @emits）
         {
             filename: 'src/components/VideoCard.tsx',
             code: `/**\n * @type: component\n * @platform: web\n */\nexport function VideoCard() { return null; }`,
-            errors: [{ messageId: 'missingField' }, { messageId: 'missingField' }, { messageId: 'missingField' }, { messageId: 'missingField' }],
+            errors: [
+                { messageId: 'missingField' },
+                { messageId: 'missingField' },
+                { messageId: 'missingField' },
+                { messageId: 'missingField' },
+                { messageId: 'missingField' },
+                { messageId: 'missingField' },
+            ],
             options: [{ framework: 'react' }],
-            output: `/**\n * @type: component\n * @platform: web\n * @description: \n * @scope: \n * @state: \n * @sideEffect: \n */\nexport function VideoCard() { return null; }`,
+            output: `/**\n * @type: component\n * @platform: web\n * @description: \n * @scope: \n * @state: \n * @props: \n * @emits: \n * @sideEffect: \n */\nexport function VideoCard() { return null; }`,
         },
     ],
 });

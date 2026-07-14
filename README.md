@@ -208,6 +208,33 @@ Declares the component's usage scope. Helps AI assess the impact radius before r
 
 ---
 
+### `@props` (required for component)
+
+Declares the key public props this component accepts. Use `none` when the component has no props.
+
+```js
+@props: title, visible, modelValue
+@props: none
+```
+
+---
+
+### `@emits` (required for component)
+
+Declares the key events / callbacks the component exposes to parents. Use `none` when there are none.
+
+```js
+// Vue
+@emits: update:modelValue, click, share
+
+// React (callback props)
+@emits: onClick, onChange
+
+@emits: none
+```
+
+---
+
 ### `@route` (required for page)
 
 Declares the page's route path. Helps AI understand the page's position in the application and assists with routing analysis and navigation logic generation.
@@ -324,6 +351,8 @@ When `--fix` inserts a new header, every field includes an **inline hint** in `[
   @platform: [wap | pc | miniapp | all — target runtime platform]
   @scope: [internal — local only | shared — cross-module | global — project-wide]
   @state: [store names this component depends on — or "props-only" / "none"]
+  @props: [key prop names, e.g. title, visible — or "none"]
+  @emits: [event names, e.g. update:modelValue, click — or "none"]
   @sideEffect: [side effects: localStorage | cookie | analytics | none]
 -->
 ```
@@ -363,6 +392,8 @@ When `--fix` inserts a new header, every field includes an **inline hint** in `[
  * @platform: [web | mobile | all — target runtime platform]
  * @scope: [internal — local only | shared — cross-module | global — project-wide]
  * @state: [store/hook names this component depends on — or "props-only" / "none"]
+ * @props: [key prop names, e.g. title, visible — or "none"]
+ * @emits: [callback/event props, e.g. onClick, onChange — or "none"]
  * @sideEffect: [side effects: localStorage | cookie | analytics | none]
  */
 ```
@@ -418,7 +449,7 @@ When `--fix` inserts a new header, every field includes an **inline hint** in `[
 | type | Required fields |
 |---|---|
 | page | @description, @platform, @route, @state, @async, @sideEffect |
-| component | @description, @platform, @scope, @state, @sideEffect |
+| component | @description, @platform, @scope, @state, @props, @emits, @sideEffect |
 | composable | @description, @state, @async, @sideEffect |
 | api | @description, @async, @sideEffect |
 | util | @description |
@@ -429,7 +460,7 @@ When `--fix` inserts a new header, every field includes an **inline hint** in `[
 | type | Required fields |
 |---|---|
 | page | @description, @platform, @route, @state, @async, @sideEffect |
-| component | @description, @platform, @scope, @state, @sideEffect |
+| component | @description, @platform, @scope, @state, @props, @emits, @sideEffect |
 | hook | @description, @state, @async, @sideEffect |
 | api | @description, @async, @sideEffect |
 | util | @description |
@@ -784,18 +815,20 @@ If any field still contains `[...]` or `|` (unfilled placeholder), the plugin re
 When a required field is missing, the error message includes a hint explaining what to write:
 
 ```
-[@type: composable] Missing required field: @state. Store/hook names this file depends on (e.g. userStore), or "none" if stateless.
+[@type: composable] Missing required field: @state. External store/module names this file reads/writes (e.g. userStore), or none / props-only. Do NOT describe local refs or animation state.
 ```
 
 | Field | Built-in hint |
 |---|---|
-| `@description` | Write a one-line summary of what this file does. |
-| `@platform` | Target runtime: wap \| pc \| miniapp \| all (Vue) or web \| mobile \| all (React). |
-| `@scope` | Usage range: internal (this module only) \| shared (cross-module) \| global (project-wide). |
-| `@route` | Route path this page is mounted at, e.g. /user/profile or /article/:id. |
-| `@state` | Store/hook names this file depends on (e.g. userStore), or "none" if stateless. |
-| `@async` | List key async function names, or just true/false. |
-| `@sideEffect` | Describe side effects: localStorage \| cookie \| analytics \| none. |
+| `@description` | One-line summary of what this file does (non-obvious intent, not just the file name). |
+| `@platform` | Target runtime: wap, pc, miniapp, all (Vue) or web, mobile, all (React). Use commas for multiple values. |
+| `@scope` | Usage range: internal (this module only), shared (cross-module), or global (project-wide). |
+| `@route` | URL route path only (e.g. /aiweekly or /article/:id). Do NOT use module names, package names, or page titles. |
+| `@state` | External store/module names this file reads/writes (e.g. userStore), or none / props-only. Do NOT describe local refs or animation state. |
+| `@props` | Key public props this component accepts (e.g. title, visible, modelValue), or none if no props. |
+| `@emits` | Key events/callbacks the component exposes (Vue: update:modelValue, click; React: onClick, onChange), or none. |
+| `@async` | Prefer key async function names (e.g. fetchUserInfo, loadConfig); otherwise true/false. |
+| `@sideEffect` | Cross-cutting effects only: localStorage, cookie, analytics, or none. Local UI animation / DOM / ref updates do NOT count. |
 
 For **custom fields**, add hints via the `fieldHints` option:
 

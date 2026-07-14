@@ -208,6 +208,33 @@ module.exports = {
 
 ---
 
+### `@props`（component 必填）
+
+声明组件对外暴露的关键 props。无 props 时填写 `none`。
+
+```js
+@props: title, visible, modelValue
+@props: none
+```
+
+---
+
+### `@emits`（component 必填）
+
+声明组件对外抛出的关键事件 / 回调。没有时填写 `none`。
+
+```js
+// Vue
+@emits: update:modelValue, click, share
+
+// React（回调 props）
+@emits: onClick, onChange
+
+@emits: none
+```
+
+---
+
 ### `@route`（page 必填）
 
 声明页面路由路径，帮助 AI 理解页面在应用中的位置，辅助路由分析和导航逻辑生成。
@@ -324,6 +351,8 @@ module.exports = {
   @platform: [wap | pc | miniapp | all — target runtime platform]
   @scope: [internal — local only | shared — cross-module | global — project-wide]
   @state: [store names this component depends on — or "props-only" / "none"]
+  @props: [key prop names, e.g. title, visible — or "none"]
+  @emits: [event names, e.g. update:modelValue, click — or "none"]
   @sideEffect: [side effects: localStorage | cookie | analytics | none]
 -->
 ```
@@ -363,6 +392,8 @@ module.exports = {
  * @platform: [web | mobile | all — target runtime platform]
  * @scope: [internal — local only | shared — cross-module | global — project-wide]
  * @state: [store/hook names this component depends on — or "props-only" / "none"]
+ * @props: [key prop names, e.g. title, visible — or "none"]
+ * @emits: [callback/event props, e.g. onClick, onChange — or "none"]
  * @sideEffect: [side effects: localStorage | cookie | analytics | none]
  */
 ```
@@ -418,7 +449,7 @@ module.exports = {
 | type | 必填字段 |
 |---|---|
 | page | @description, @platform, @route, @state, @async, @sideEffect |
-| component | @description, @platform, @scope, @state, @sideEffect |
+| component | @description, @platform, @scope, @state, @props, @emits, @sideEffect |
 | composable | @description, @state, @async, @sideEffect |
 | api | @description, @async, @sideEffect |
 | util | @description |
@@ -429,7 +460,7 @@ module.exports = {
 | type | 必填字段 |
 |---|---|
 | page | @description, @platform, @route, @state, @async, @sideEffect |
-| component | @description, @platform, @scope, @state, @sideEffect |
+| component | @description, @platform, @scope, @state, @props, @emits, @sideEffect |
 | hook | @description, @state, @async, @sideEffect |
 | api | @description, @async, @sideEffect |
 | util | @description |
